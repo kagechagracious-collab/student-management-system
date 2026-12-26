@@ -49,6 +49,27 @@ interface Log {
   ip: string
 }
 
+// ─── Exams & Results (Zeraki-style analytics) ─────────────────────────────────
+interface Exam {
+  id: string
+  name: string
+  term: string
+  year: string
+  createdAt: string
+  createdBy: string
+}
+
+interface ExamResult {
+  id: string
+  examId: string
+  studentId: string
+  subject: string
+  score: number
+  maxScore: number
+  enteredBy: string
+  updatedAt: string
+}
+
 const users: User[] = [
   {
     id: 'u1', username: 'admin', password: 'admin123', role: 'admin',
@@ -180,7 +201,211 @@ const logs: Log[] = [
   { id: 'l5', userId: 'u3', userName: 'teacher2', action: 'LOGIN', target: 'System', timestamp: new Date(Date.now() - 172800000).toISOString(), ip: '192.168.1.8' },
 ]
 
-let idCounter = { student: 9, log: 6, user: 4 }
+let idCounter = { student: 9, log: 6, user: 4, exam: 2, result: 100 }
+
+// ─── Seed exams + results ─────────────────────────────────────────────────────
+const exams: Exam[] = [
+  { id: 'e1', name: 'Mid-Term Exam', term: 'Term 1', year: '2024', createdAt: '2024-02-20', createdBy: 'admin' }
+]
+
+const examResults: ExamResult[] = [
+  // Brian Kariuki (s1) — Grade 12 West
+  { id: 'r1', examId: 'e1', studentId: 's1', subject: 'Mathematics', score: 78, maxScore: 100, enteredBy: 'teacher1', updatedAt: '2024-03-01' },
+  { id: 'r2', examId: 'e1', studentId: 's1', subject: 'English', score: 85, maxScore: 100, enteredBy: 'teacher2', updatedAt: '2024-03-01' },
+  { id: 'r3', examId: 'e1', studentId: 's1', subject: 'History', score: 90, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r4', examId: 'e1', studentId: 's1', subject: 'Geography', score: 82, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  // Daniel Njoroge (s2) — Grade 11 East
+  { id: 'r5', examId: 'e1', studentId: 's2', subject: 'Mathematics', score: 65, maxScore: 100, enteredBy: 'teacher1', updatedAt: '2024-03-01' },
+  { id: 'r6', examId: 'e1', studentId: 's2', subject: 'English', score: 72, maxScore: 100, enteredBy: 'teacher2', updatedAt: '2024-03-01' },
+  { id: 'r7', examId: 'e1', studentId: 's2', subject: 'Business Studies', score: 88, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r8', examId: 'e1', studentId: 's2', subject: 'Economics', score: 76, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  // Samuel Akinyi (s3) — Grade 11 North
+  { id: 'r9', examId: 'e1', studentId: 's3', subject: 'Mathematics', score: 88, maxScore: 100, enteredBy: 'teacher1', updatedAt: '2024-03-01' },
+  { id: 'r10', examId: 'e1', studentId: 's3', subject: 'English', score: 79, maxScore: 100, enteredBy: 'teacher2', updatedAt: '2024-03-01' },
+  { id: 'r11', examId: 'e1', studentId: 's3', subject: 'Physics', score: 84, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r12', examId: 'e1', studentId: 's3', subject: 'Chemistry', score: 77, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r13', examId: 'e1', studentId: 's3', subject: 'Biology', score: 80, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  // Frank Mutua (s4) — Grade 10 West
+  { id: 'r14', examId: 'e1', studentId: 's4', subject: 'Mathematics', score: 72, maxScore: 100, enteredBy: 'teacher1', updatedAt: '2024-03-01' },
+  { id: 'r15', examId: 'e1', studentId: 's4', subject: 'English', score: 68, maxScore: 100, enteredBy: 'teacher2', updatedAt: '2024-03-01' },
+  { id: 'r16', examId: 'e1', studentId: 's4', subject: 'Biology', score: 75, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r17', examId: 'e1', studentId: 's4', subject: 'Geography', score: 70, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r18', examId: 'e1', studentId: 's4', subject: 'Kiswahili', score: 66, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  // Peter Nyambura (s5) — Grade 11 South
+  { id: 'r19', examId: 'e1', studentId: 's5', subject: 'Mathematics', score: 55, maxScore: 100, enteredBy: 'teacher1', updatedAt: '2024-03-01' },
+  { id: 'r20', examId: 'e1', studentId: 's5', subject: 'English', score: 61, maxScore: 100, enteredBy: 'teacher2', updatedAt: '2024-03-01' },
+  { id: 'r21', examId: 'e1', studentId: 's5', subject: 'Art & Craft', score: 82, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r22', examId: 'e1', studentId: 's5', subject: 'History', score: 58, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  // Henry Macharia (s6) — Grade 12 North
+  { id: 'r23', examId: 'e1', studentId: 's6', subject: 'Mathematics', score: 92, maxScore: 100, enteredBy: 'teacher1', updatedAt: '2024-03-01' },
+  { id: 'r24', examId: 'e1', studentId: 's6', subject: 'English', score: 74, maxScore: 100, enteredBy: 'teacher2', updatedAt: '2024-03-01' },
+  { id: 'r25', examId: 'e1', studentId: 's6', subject: 'Physics', score: 89, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r26', examId: 'e1', studentId: 's6', subject: 'Computer Studies', score: 95, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r27', examId: 'e1', studentId: 's6', subject: 'Chemistry', score: 81, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  // David Waweru (s7) — Grade 12 South
+  { id: 'r28', examId: 'e1', studentId: 's7', subject: 'Mathematics', score: 84, maxScore: 100, enteredBy: 'teacher1', updatedAt: '2024-03-01' },
+  { id: 'r29', examId: 'e1', studentId: 's7', subject: 'English', score: 81, maxScore: 100, enteredBy: 'teacher2', updatedAt: '2024-03-01' },
+  { id: 'r30', examId: 'e1', studentId: 's7', subject: 'Biology', score: 90, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r31', examId: 'e1', studentId: 's7', subject: 'Chemistry', score: 78, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r32', examId: 'e1', studentId: 's7', subject: 'Physics', score: 85, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  // Kevin Mwangi (s8) — Grade 10 East
+  { id: 'r33', examId: 'e1', studentId: 's8', subject: 'Mathematics', score: 68, maxScore: 100, enteredBy: 'teacher1', updatedAt: '2024-03-01' },
+  { id: 'r34', examId: 'e1', studentId: 's8', subject: 'English', score: 71, maxScore: 100, enteredBy: 'teacher2', updatedAt: '2024-03-01' },
+  { id: 'r35', examId: 'e1', studentId: 's8', subject: 'Geography', score: 84, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r36', examId: 'e1', studentId: 's8', subject: 'History', score: 77, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' },
+  { id: 'r37', examId: 'e1', studentId: 's8', subject: 'Kiswahili', score: 73, maxScore: 100, enteredBy: 'admin', updatedAt: '2024-03-01' }
+]
+
+// ─── Grading scale (Kenya 8-4-4 / CBC style) ──────────────────────────────────
+const GRADE_SCALE: { grade: string; min: number; remark: string }[] = [
+  { grade: 'A',  min: 80, remark: 'Excellent' },
+  { grade: 'A-', min: 75, remark: 'Very Good' },
+  { grade: 'B+', min: 70, remark: 'Good' },
+  { grade: 'B',  min: 65, remark: 'Good' },
+  { grade: 'B-', min: 60, remark: 'Fairly Good' },
+  { grade: 'C+', min: 55, remark: 'Average' },
+  { grade: 'C',  min: 50, remark: 'Average' },
+  { grade: 'C-', min: 45, remark: 'Below Average' },
+  { grade: 'D+', min: 40, remark: 'Weak' },
+  { grade: 'D',  min: 35, remark: 'Weak' },
+  { grade: 'E',  min: 0,  remark: 'Very Weak' }
+]
+
+function pctToGrade(pct: number): { grade: string; remark: string } {
+  const row = GRADE_SCALE.find(g => pct >= g.min) || GRADE_SCALE[GRADE_SCALE.length - 1]
+  return { grade: row.grade, remark: row.remark }
+}
+
+function gradeBadgeClass(grade: string): string {
+  if (grade.startsWith('A')) return 'badge-success'
+  if (grade.startsWith('B')) return 'badge-info'
+  if (grade.startsWith('C')) return 'badge-warning'
+  return 'badge-danger'
+}
+
+function fmt(n: number, dp = 1): string {
+  return Number.isFinite(n) ? n.toFixed(dp) : '—'
+}
+
+// Escape user-supplied text before putting it into HTML
+function esc(v: unknown): string {
+  return String(v ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+
+// URL-safe query builder for the exam pages
+function qs(params: Record<string, string>): string {
+  const parts = Object.entries(params).filter(([, v]) => v !== '')
+  return parts.length ? '?' + parts.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&') : ''
+}
+
+function classStreamKey(s: Student): string { return `${s.class} / ${s.stream}` }
+
+// Students in a given class+stream
+function streamStudents(className: string, stream: string): Student[] {
+  return students.filter(s => s.class === className && s.stream === stream)
+}
+
+// All class-stream pairs that actually have students
+function allStreams(): { className: string; stream: string; label: string; count: number }[] {
+  const seen = new Map<string, { className: string; stream: string; label: string; count: number }>()
+  for (const s of students) {
+    const k = classStreamKey(s)
+    if (!seen.has(k)) seen.set(k, { className: s.class, stream: s.stream, label: k, count: 0 })
+    seen.get(k)!.count++
+  }
+  return [...seen.values()].sort((a, b) => a.label.localeCompare(b.label))
+}
+
+// Average percentage for a student in an exam (null when no marks)
+function studentExamAverage(examId: string, studentId: string): number | null {
+  const rs = examResults.filter(r => r.examId === examId && r.studentId === studentId)
+  if (rs.length === 0) return null
+  const totalPct = rs.reduce((sum, r) => sum + (r.maxScore ? (r.score / r.maxScore) * 100 : 0), 0)
+  return totalPct / rs.length
+}
+
+// Ranked merit list for one class-stream in one exam
+interface MeritRow {
+  rank: number
+  student: Student
+  total: number
+  count: number
+  average: number
+  grade: string
+  remark: string
+  perSubject: Record<string, number | null>
+}
+
+function buildMeritList(examId: string, className: string, stream: string): MeritRow[] {
+  const list = streamStudents(className, stream)
+  const subjects = new Set<string>()
+  for (const s of list) for (const sub of s.subjects) subjects.add(sub)
+  const subjectList = [...subjects].sort()
+
+  const rows: MeritRow[] = list.map(s => {
+    const rs = examResults.filter(r => r.examId === examId && r.studentId === s.id)
+    const total = rs.reduce((sum, r) => sum + r.score, 0)
+    const count = rs.length
+    const average = count ? rs.reduce((sum, r) => sum + (r.maxScore ? (r.score / r.maxScore) * 100 : 0), 0) / count : 0
+    const { grade, remark } = pctToGrade(average)
+    const perSubject: Record<string, number | null> = {}
+    for (const sub of subjectList) {
+      const r = rs.find(x => x.subject === sub)
+      perSubject[sub] = r ? r.score : null
+    }
+    return { rank: 0, student: s, total, count, average, grade, remark, perSubject }
+  })
+
+  // Sort by average desc, then total desc, then name
+  const withMarks = rows.filter(r => r.count > 0).sort((a, b) =>
+    b.average - a.average || b.total - a.total || a.student.firstName.localeCompare(b.student.firstName))
+  const noMarks = rows.filter(r => r.count === 0).sort((a, b) =>
+    a.student.firstName.localeCompare(b.student.firstName))
+  withMarks.forEach((r, i) => { r.rank = i + 1 })
+  return [...withMarks, ...noMarks]
+}
+
+// Subject analysis for a class-stream in one exam
+interface SubjectStat {
+  subject: string
+  entered: number
+  mean: number
+  highest: number
+  lowest: number
+  gradeCounts: Record<string, number>
+}
+
+function buildSubjectStats(examId: string, className: string, stream: string): SubjectStat[] {
+  const ids = new Set(streamStudents(className, stream).map(s => s.id))
+  const rs = examResults.filter(r => r.examId === examId && ids.has(r.studentId))
+  const bySubject = new Map<string, ExamResult[]>()
+  for (const r of rs) {
+    if (!bySubject.has(r.subject)) bySubject.set(r.subject, [])
+    bySubject.get(r.subject)!.push(r)
+  }
+  const out: SubjectStat[] = []
+  for (const [subject, list] of bySubject) {
+    const pcts = list.map(r => r.maxScore ? (r.score / r.maxScore) * 100 : 0)
+    const gradeCounts: Record<string, number> = {}
+    for (const p of pcts) {
+      const { grade } = pctToGrade(p)
+      gradeCounts[grade] = (gradeCounts[grade] || 0) + 1
+    }
+    out.push({
+      subject,
+      entered: list.length,
+      mean: pcts.reduce((a, b) => a + b, 0) / pcts.length,
+      highest: Math.max(...pcts),
+      lowest: Math.min(...pcts),
+      gradeCounts
+    })
+  }
+  return out.sort((a, b) => b.mean - a.mean)
+}
+
+function getExam(id: string): Exam | undefined { return exams.find(e => e.id === id) }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function addLog(userId: string, userName: string, action: string, target: string) {
@@ -245,6 +470,8 @@ function layout(title: string, body: string, user: User | null, activePage = '')
       <li><a href="/students" class="nav-link ${activePage==='students'?'active':''}"><i class="fas fa-user-graduate"></i><span>Students</span></a></li>
       <li><a href="/search" class="nav-link ${activePage==='search'?'active':''}"><i class="fas fa-search"></i><span>Search & Filter</span></a></li>
       <li><a href="/documents" class="nav-link ${activePage==='documents'?'active':''}"><i class="fas fa-folder-open"></i><span>Documents</span></a></li>
+      <li class="nav-divider"><span>Academics</span></li>
+      <li><a href="/exams" class="nav-link ${activePage==='exams'?'active':''}"><i class="fas fa-clipboard-list"></i><span>Exams &amp; Analysis</span></a></li>
       ${user.role==='admin' ? `
       <li class="nav-divider"><span>Administration</span></li>
       <li><a href="/admin" class="nav-link ${activePage==='admin'?'active':''}"><i class="fas fa-cog"></i><span>Control Panel</span></a></li>
@@ -565,6 +792,48 @@ function layout(title: string, body: string, user: User | null, activePage = '')
     @media(max-width:480px){
       .stats-grid{grid-template-columns:1fr}
       .top-bar-title{display:none}
+    }
+
+    /* ── Exams & Analysis ───────────────────────────── */
+    .exam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+    .exam-card{background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:18px;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;gap:10px}
+    .exam-card:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,.08)}
+    .exam-card-title{font-size:15px;font-weight:700;color:var(--gray-800)}
+    .exam-card-meta{font-size:12px;color:var(--gray-500);display:flex;gap:10px;flex-wrap:wrap}
+    .stream-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .stream-tab{padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:600;background:#fff;border:1px solid var(--gray-300);color:var(--gray-600);transition:all .2s}
+    .stream-tab:hover{border-color:var(--teal);color:var(--teal)}
+    .stream-tab.active{background:var(--teal);border-color:var(--teal);color:#fff}
+    .rank-badge{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;font-size:12px;font-weight:700;background:var(--gray-100);color:var(--gray-600)}
+    .rank-badge.gold{background:rgba(245,158,11,.15);color:#b45309}
+    .rank-badge.silver{background:rgba(148,163,184,.2);color:#475569}
+    .rank-badge.bronze{background:rgba(180,83,9,.12);color:#92400e}
+    .analysis-table th,.analysis-table td{padding:7px 8px;font-size:12px;white-space:nowrap}
+    .analysis-table td.num,.analysis-table th.num{text-align:center}
+    .mark-input{width:62px;padding:5px 7px;border:1px solid var(--gray-300);border-radius:6px;font-size:12.5px;text-align:center}
+    .mark-input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(13,59,122,.1);outline:none}
+    .dist-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--gray-100)}
+    .dist-bar span{display:block;height:100%}
+    .report-form{background:#fff;max-width:820px;margin:0 auto;padding:32px;border:1px solid var(--gray-200);border-radius:12px}
+    .report-form h1{font-size:20px;text-align:center;color:var(--primary);margin-bottom:4px}
+    .report-form h2{font-size:13px;text-align:center;font-weight:500;color:var(--gray-500);margin-bottom:20px}
+    .report-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--gray-200);padding-bottom:14px;margin-bottom:16px;font-size:12.5px}
+    .report-head .lbl{color:var(--gray-400);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+    .report-head .val{font-weight:600;color:var(--gray-800)}
+    .report-table td,.report-table th{font-size:12.5px}
+    .report-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+    .report-summary .box{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;padding:10px;text-align:center}
+    .report-summary .box .n{font-size:17px;font-weight:700;color:var(--primary)}
+    .report-summary .box .l{font-size:10.5px;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+    @media print{
+      .sidebar,.top-bar,.content-footer,.no-print{display:none!important}
+      .main-wrapper{margin-left:0!important}
+      .content{padding:0!important}
+      .report-form{border:none;padding:0;max-width:none}
+      body{background:#fff}
+    }
+    @media(max-width:640px){
+      .report-summary{grid-template-columns:repeat(2,1fr)}
     }
   </style>
 </head>
@@ -1811,6 +2080,567 @@ app.get('/logs', (c) => {
     </div>
   </div>`
   return c.html(layout('Activity Logs', body, user, 'logs'))
+})
+
+// ─── Exams & Analysis ────────────────────────────────────────────────────────
+// Shared: stream tabs used by the exam sub-pages
+function streamTabsHtml(base: string, streamList: { className: string; stream: string; label: string; count: number }[], curClass: string, curStream: string, extra: Record<string,string> = {}): string {
+  return `<div class="stream-tabs">
+    ${streamList.map(st => `<a class="stream-tab ${st.className===curClass && st.stream===curStream ? 'active' : ''}"
+      href="${base}${qs({ class: st.className, stream: st.stream, ...extra })}">${esc(st.className)} / ${esc(st.stream)} <span style="opacity:.7">(${st.count})</span></a>`).join('')}
+  </div>`
+}
+
+// Shared: pick current stream from query, falling back to first available
+function resolveStream(c: any): { className: string; stream: string; streams: ReturnType<typeof allStreams> } {
+  const streams = allStreams()
+  const qClass = c.req.query('class') || ''
+  const qStream = c.req.query('stream') || ''
+  const match = streams.find(s => s.className === qClass && s.stream === qStream) || streams[0]
+  return { className: match?.className || '', stream: match?.stream || '', streams }
+}
+
+// ── Exam list ──
+app.get('/exams', (c) => {
+  const { user } = getSession(c)
+  if (!user) return c.redirect('/login')
+  const msg = c.req.query('msg')
+
+  const totalMarks = examResults.length
+  const totalExams = exams.length
+
+  const body = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="breadcrumb"><a href="/dashboard">Home</a> <i class="fas fa-chevron-right"></i> Exams &amp; Analysis</div>
+      <h1>Exams &amp; Analysis</h1>
+      <p>Create exams, enter marks and generate merit lists, class analysis and report forms.</p>
+    </div>
+    ${user.role==='admin'?`<button onclick="openModal('addExamModal')" class="btn btn-primary"><i class="fas fa-plus"></i> Create Exam</button>`:''}
+  </div>
+
+  ${msg?`<div class="alert" style="background:rgba(34,197,94,.08);color:#15803d;border:1px solid rgba(34,197,94,.2)"><i class="fas fa-check-circle"></i>${msg==='exam-added'?'Exam created successfully!':msg==='exam-deleted'?'Exam deleted.':msg==='marks-saved'?'Marks saved successfully!':'Done.'}</div>`:''}
+
+  <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-file-alt"></i></div><div class="stat-info"><div class="stat-value">${totalExams}</div><div class="stat-label">Exams</div></div></div>
+    <div class="stat-card"><div class="stat-icon teal"><i class="fas fa-pen-nib"></i></div><div class="stat-info"><div class="stat-value">${totalMarks}</div><div class="stat-label">Marks Entered</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-user-graduate"></i></div><div class="stat-info"><div class="stat-value">${students.length}</div><div class="stat-label">Students</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-layer-group"></i></div><div class="stat-info"><div class="stat-value">${allStreams().length}</div><div class="stat-label">Class Streams</div></div></div>
+  </div>
+
+  ${exams.length===0?`<div class="card"><div class="empty-state"><i class="fas fa-clipboard-list"></i><p>No exams yet.${user.role==='admin'?' Create your first exam to get started.':''}</p></div></div>`:`
+  <div class="exam-grid">
+    ${exams.map(e => {
+      const rs = examResults.filter(r => r.examId === e.id)
+      const studentIds = new Set(rs.map(r => r.studentId))
+      const avg = rs.length ? rs.reduce((s, r) => s + (r.maxScore ? (r.score / r.maxScore) * 100 : 0), 0) / rs.length : NaN
+      return `
+      <div class="exam-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div>
+            <div class="exam-card-title">${esc(e.name)}</div>
+            <div class="exam-card-meta" style="margin-top:6px">
+              <span><i class="fas fa-calendar"></i> ${esc(e.term)} ${esc(e.year)}</span>
+              <span><i class="fas fa-users"></i> ${studentIds.size} student${studentIds.size!==1?'s':''}</span>
+            </div>
+          </div>
+          <span class="badge badge-teal">${rs.length} marks</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray-500)">
+          <span>School mean</span>
+          <strong style="color:var(--primary)">${fmt(avg)}%</strong>
+          <span class="badge ${gradeBadgeClass(pctToGrade(avg).grade)}" style="margin-left:auto">${isFinite(avg)?pctToGrade(avg).grade:'—'}</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">
+          <a href="/exams/${e.id}" class="btn btn-primary btn-sm"><i class="fas fa-chart-pie"></i> Open</a>
+          <a href="/exams/${e.id}/entry" class="btn btn-outline btn-sm"><i class="fas fa-pen"></i> Enter Marks</a>
+          ${user.role==='admin'?`<button onclick="confirmDelete('/exams/${e.id}/delete','${esc(e.name.replace(/['"\\]/g,''))}')" class="btn btn-icon delete" title="Delete exam"><i class="fas fa-trash"></i></button>`:''}
+        </div>
+      </div>`
+    }).join('')}
+  </div>`}
+
+  ${user.role==='admin'?`
+  <!-- Create Exam Modal -->
+  <div class="modal-overlay" id="addExamModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="fas fa-plus-circle" style="color:var(--teal);margin-right:8px"></i>Create Exam</h3>
+        <button class="modal-close" onclick="closeModal('addExamModal')"><i class="fas fa-times"></i></button>
+      </div>
+      <form method="POST" action="/exams/add">
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label required">Exam Name</label><input type="text" name="name" class="form-control" required placeholder="e.g. End-Term Exam"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label required">Term</label>
+              <select name="term" class="form-control" required>
+                <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label required">Year</label><input type="text" name="year" class="form-control" required value="${new Date().getFullYear()}" placeholder="2024"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('addExamModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Create Exam</button>
+        </div>
+      </form>
+    </div>
+  </div>`:''}`
+  return c.html(layout('Exams & Analysis', body, user, 'exams'))
+})
+
+app.post('/exams/add', async (c) => {
+  const { user } = getSession(c)
+  if (!user || user.role !== 'admin') return c.redirect('/dashboard')
+  const body = await c.req.parseBody()
+  const name = String(body.name || '').trim()
+  const term = String(body.term || 'Term 1')
+  const year = String(body.year || new Date().getFullYear())
+  if (!name) return c.redirect('/exams')
+  const e: Exam = {
+    id: `e${idCounter.exam++}`, name, term, year,
+    createdAt: new Date().toISOString().slice(0, 10), createdBy: user.username
+  }
+  exams.unshift(e)
+  addLog(user.id, user.username, 'ADD_EXAM', name)
+  return c.redirect('/exams?msg=exam-added')
+})
+
+app.get('/exams/:id/delete', (c) => {
+  const { user } = getSession(c)
+  if (!user || user.role !== 'admin') return c.redirect('/dashboard')
+  const id = c.req.param('id')
+  const idx = exams.findIndex(e => e.id === id)
+  if (idx !== -1) {
+    addLog(user.id, user.username, 'DELETE_EXAM', exams[idx].name)
+    exams.splice(idx, 1)
+    for (let i = examResults.length - 1; i >= 0; i--) {
+      if (examResults[i].examId === id) examResults.splice(i, 1)
+    }
+  }
+  return c.redirect('/exams?msg=exam-deleted')
+})
+
+// ── Exam sub-page helpers ──
+function subjectsForStream(className: string, stream: string): string[] {
+  const set = new Set<string>()
+  for (const s of streamStudents(className, stream)) for (const sub of s.subjects) set.add(sub)
+  return [...set].sort()
+}
+
+function getResult(examId: string, studentId: string, subject: string): ExamResult | undefined {
+  return examResults.find(r => r.examId === examId && r.studentId === studentId && r.subject === subject)
+}
+
+function gradeColors(g: string): string {
+  if (g.startsWith('A')) return '#22c55e'
+  if (g.startsWith('B')) return '#3b82f6'
+  if (g.startsWith('C')) return '#f59e0b'
+  return '#ef4444'
+}
+
+// ── Exam overview ──
+app.get('/exams/:id', (c) => {
+  const { user } = getSession(c)
+  if (!user) return c.redirect('/login')
+  const exam = getExam(c.req.param('id'))
+  if (!exam) return c.redirect('/exams')
+  const { className, stream, streams } = resolveStream(c)
+
+  const rows = className ? buildMeritList(exam.id, className, stream) : []
+  const ranked = rows.filter(r => r.count > 0)
+  const stats = className ? buildSubjectStats(exam.id, className, stream) : []
+  const mean = ranked.length ? ranked.reduce((s, r) => s + r.average, 0) / ranked.length : NaN
+  const allMarks = examResults.filter(r => r.examId === exam.id)
+
+  const body = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="breadcrumb"><a href="/dashboard">Home</a> <i class="fas fa-chevron-right"></i> <a href="/exams">Exams</a> <i class="fas fa-chevron-right"></i> ${esc(exam.name)}</div>
+      <h1>${esc(exam.name)}</h1>
+      <p>${esc(exam.term)} ${esc(exam.year)} · created ${esc(exam.createdAt)} by ${esc(exam.createdBy)} · ${allMarks.length} marks recorded school-wide</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="/exams/${exam.id}/entry${qs({ class: className, stream })}" class="btn btn-primary"><i class="fas fa-pen"></i> Enter Marks</a>
+      <a href="/exams/${exam.id}/analysis${qs({ class: className, stream })}" class="btn btn-teal"><i class="fas fa-chart-bar"></i> Class Analysis</a>
+    </div>
+  </div>
+
+  ${streams.length===0?`<div class="card"><div class="empty-state"><i class="fas fa-users"></i><p>No students exist yet — add students to start analysing exams.</p></div></div>`:`
+  ${streamTabsHtml(`/exams/${exam.id}`, streams, className, stream)}
+
+  <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-users"></i></div><div class="stat-info"><div class="stat-value">${rows.length}</div><div class="stat-label">Students in ${esc(stream)}</div></div></div>
+    <div class="stat-card"><div class="stat-icon teal"><i class="fas fa-pen-nib"></i></div><div class="stat-info"><div class="stat-value">${ranked.length}</div><div class="stat-label">With Marks</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-percentage"></i></div><div class="stat-info"><div class="stat-value">${fmt(mean)}%</div><div class="stat-label">Class Mean</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-trophy"></i></div><div class="stat-info"><div class="stat-value" style="font-size:18px">${ranked[0] ? esc(ranked[0].student.firstName + ' ' + ranked[0].student.lastName) : '—'}</div><div class="stat-label">Top Student</div></div></div>
+  </div>
+
+  <div class="grid-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px">
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-book" style="color:var(--teal);margin-right:8px"></i>Subjects</h3><span class="badge badge-secondary">${stats.length} entered</span></div>
+      <div class="table-wrapper">
+        <table class="analysis-table">
+          <thead><tr><th>Subject</th><th class="num">Entered</th><th class="num">Mean</th><th class="num">High</th><th class="num">Low</th><th class="num">Action</th></tr></thead>
+          <tbody>
+            ${stats.length===0?`<tr><td colspan="6"><div class="empty-state" style="padding:24px"><p>No marks entered for this stream yet.</p></div></td></tr>`:
+            stats.map(st => `<tr>
+              <td style="font-weight:600;color:var(--gray-700)">${esc(st.subject)}</td>
+              <td class="num">${st.entered}</td>
+              <td class="num"><strong>${fmt(st.mean)}</strong></td>
+              <td class="num">${fmt(st.highest, 0)}</td>
+              <td class="num">${fmt(st.lowest, 0)}</td>
+              <td class="num"><a href="/exams/${exam.id}/entry${qs({ class: className, stream, subject: st.subject })}" class="btn btn-outline btn-sm">Edit</a></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-list-ol" style="color:var(--primary);margin-right:8px"></i>Top 5 — Merit List</h3><a href="/exams/${exam.id}/analysis${qs({ class: className, stream })}" class="btn btn-outline btn-sm">Full list</a></div>
+      <div class="table-wrapper">
+        <table class="analysis-table">
+          <thead><tr><th class="num">#</th><th>Student</th><th class="num">Avg %</th><th class="num">Grade</th></tr></thead>
+          <tbody>
+            ${ranked.length===0?`<tr><td colspan="4"><div class="empty-state" style="padding:24px"><p>No ranked students yet.</p></div></td></tr>`:
+            ranked.slice(0,5).map(r => `<tr>
+              <td class="num"><span class="rank-badge ${r.rank===1?'gold':r.rank===2?'silver':r.rank===3?'bronze':''}">${r.rank}</span></td>
+              <td><a href="/exams/${exam.id}/report/${r.student.id}" style="font-weight:600;color:var(--primary)">${esc(r.student.firstName)} ${esc(r.student.lastName)}</a><div style="font-size:11px;color:var(--gray-400)">${esc(r.student.admissionNo)}</div></td>
+              <td class="num"><strong>${fmt(r.average)}</strong></td>
+              <td class="num"><span class="badge ${gradeBadgeClass(r.grade)}">${r.grade}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`}`
+  return c.html(layout(exam.name, body, user, 'exams'))
+})
+
+// ── Marks entry ──
+app.get('/exams/:id/entry', (c) => {
+  const { user } = getSession(c)
+  if (!user) return c.redirect('/login')
+  const exam = getExam(c.req.param('id'))
+  if (!exam) return c.redirect('/exams')
+  const { className, stream, streams } = resolveStream(c)
+  const msg = c.req.query('msg')
+  const subjects = subjectsForStream(className, stream)
+  const subject = c.req.query('subject') || subjects[0] || ''
+  const list = streamStudents(className, stream)
+  const existing = list.map(s => getResult(exam.id, s.id, subject))
+  const firstMax = existing.find(r => r && r.maxScore)?.maxScore || 100
+
+  const body = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="breadcrumb"><a href="/dashboard">Home</a> <i class="fas fa-chevron-right"></i> <a href="/exams">Exams</a> <i class="fas fa-chevron-right"></i> <a href="/exams/${exam.id}">${esc(exam.name)}</a> <i class="fas fa-chevron-right"></i> Marks Entry</div>
+      <h1>Marks Entry — ${esc(exam.name)}</h1>
+      <p>${esc(exam.term)} ${esc(exam.year)} · choose a class stream and subject, then enter marks.</p>
+    </div>
+    <a href="/exams/${exam.id}/analysis${qs({ class: className, stream })}" class="btn btn-outline"><i class="fas fa-chart-bar"></i> Analysis</a>
+  </div>
+
+  ${msg==='marks-saved'?`<div class="alert" style="background:rgba(34,197,94,.08);color:#15803d;border:1px solid rgba(34,197,94,.2)"><i class="fas fa-check-circle"></i>Marks saved successfully!</div>`:''}
+
+  ${streamTabsHtml(`/exams/${exam.id}/entry`, streams, className, stream)}
+
+  ${subjects.length===0?`<div class="card"><div class="empty-state"><i class="fas fa-book"></i><p>No subjects assigned to students in this stream yet.</p></div></div>`:`
+  <div class="stream-tabs">
+    ${subjects.map(sub => `<a class="stream-tab ${sub===subject?'active':''}"
+      href="/exams/${exam.id}/entry${qs({ class: className, stream, subject: sub })}">${esc(sub)}</a>`).join('')}
+  </div>
+
+  <div class="card">
+    <form method="POST" action="/exams/${exam.id}/entry">
+      <input type="hidden" name="class" value="${esc(className)}">
+      <input type="hidden" name="stream" value="${esc(stream)}">
+      <input type="hidden" name="subject" value="${esc(subject)}">
+      <div class="card-header" style="flex-wrap:wrap;gap:10px">
+        <h3><i class="fas fa-pen-nib" style="color:var(--teal);margin-right:8px"></i>${esc(subject)} — ${esc(className)} / ${esc(stream)}</h3>
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="font-size:11px;font-weight:600;color:var(--gray-500)">Max Score</label>
+          <input type="number" name="maxScore" class="mark-input" min="1" max="1000" value="${firstMax}" style="width:70px">
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="analysis-table">
+          <thead><tr><th class="num">#</th><th>Adm. No.</th><th>Student</th><th class="num">Mark</th><th class="num">%</th><th class="num">Grade</th></tr></thead>
+          <tbody>
+            ${list.map((s, i) => {
+              const r = existing[i]
+              return `<tr>
+                <td class="num">${i+1}</td>
+                <td><code style="font-size:10.5px;background:var(--gray-100);padding:2px 5px;border-radius:4px">${esc(s.admissionNo)}</code></td>
+                <td style="font-weight:500">${esc(s.firstName)} ${esc(s.lastName)}</td>
+                <td class="num"><input type="number" name="mark_${s.id}" class="mark-input" min="0" step="0.1" value="${r ? r.score : ''}" placeholder="—"></td>
+                <td class="num">${r ? fmt((r.score / r.maxScore) * 100) : '—'}</td>
+                <td class="num">${r ? `<span class="badge ${gradeBadgeClass(pctToGrade((r.score / r.maxScore) * 100).grade)}">${pctToGrade((r.score / r.maxScore) * 100).grade}</span>` : '—'}</td>
+              </tr>`
+            }).join('')}
+            ${list.length===0?`<tr><td colspan="6"><div class="empty-state" style="padding:24px"><p>No students in this stream.</p></div></td></tr>`:''}
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:16px 20px;border-top:1px solid var(--gray-200);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <span class="text-muted" style="font-size:12px"><i class="fas fa-info-circle"></i> Leave a mark blank to clear an existing entry.</span>
+        <div style="display:flex;gap:8px">
+          <a href="/exams/${exam.id}/entry${qs({ class: className, stream, subject })}" class="btn btn-outline">Reset</a>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Marks</button>
+        </div>
+      </div>
+    </form>
+  </div>`}`
+  return c.html(layout('Marks Entry — ' + exam.name, body, user, 'exams'))
+})
+
+app.post('/exams/:id/entry', async (c) => {
+  const { user } = getSession(c)
+  if (!user) return c.redirect('/login')
+  const exam = getExam(c.req.param('id'))
+  if (!exam) return c.redirect('/exams')
+  const body = await c.req.parseBody()
+  const className = String(body.class || '')
+  const stream = String(body.stream || '')
+  const subject = String(body.subject || '')
+  const maxScore = Math.min(1000, Math.max(1, Number(body.maxScore) || 100))
+  if (!className || !stream || !subject) return c.redirect('/exams/' + exam.id + '/entry')
+
+  const list = streamStudents(className, stream)
+  const today = new Date().toISOString().slice(0, 10)
+  let saved = 0
+
+  for (const s of list) {
+    const raw = body[`mark_${s.id}`]
+    const val = raw === undefined ? '' : String(raw).trim()
+    const existing = getResult(exam.id, s.id, subject)
+
+    if (val === '') {
+      if (existing) {
+        const idx = examResults.indexOf(existing)
+        examResults.splice(idx, 1)
+      }
+      continue
+    }
+    const score = Number(val)
+    if (!Number.isFinite(score) || score < 0) continue
+    const clamped = Math.min(score, maxScore)
+
+    if (existing) {
+      existing.score = clamped
+      existing.maxScore = maxScore
+      existing.enteredBy = user.username
+      existing.updatedAt = today
+    } else {
+      examResults.push({
+        id: `r${idCounter.result++}`, examId: exam.id, studentId: s.id,
+        subject, score: clamped, maxScore, enteredBy: user.username, updatedAt: today
+      })
+    }
+    saved++
+  }
+
+  addLog(user.id, user.username, 'ENTER_MARKS', `${exam.name} · ${className}/${stream} · ${subject} (${saved})`)
+  return c.redirect(`/exams/${exam.id}/entry${qs({ class: className, stream, subject, msg: 'marks-saved' })}`)
+})
+
+// ── Class analysis (merit list + subject stats + grade distribution) ──
+app.get('/exams/:id/analysis', (c) => {
+  const { user } = getSession(c)
+  if (!user) return c.redirect('/login')
+  const exam = getExam(c.req.param('id'))
+  if (!exam) return c.redirect('/exams')
+  const { className, stream, streams } = resolveStream(c)
+
+  const rows = className ? buildMeritList(exam.id, className, stream) : []
+  const ranked = rows.filter(r => r.count > 0)
+  const stats = className ? buildSubjectStats(exam.id, className, stream) : []
+  const subjects = subjectsForStream(className, stream)
+
+  const means = ranked.map(r => r.average)
+  const classMean = means.length ? means.reduce((a, b) => a + b, 0) / means.length : NaN
+  const highest = means.length ? Math.max(...means) : NaN
+  const lowest = means.length ? Math.min(...means) : NaN
+
+  // Grade distribution across students (by average)
+  const dist: Record<string, number> = {}
+  for (const r of ranked) dist[r.grade] = (dist[r.grade] || 0) + 1
+  const totalRanked = ranked.length || 1
+
+  const body = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="breadcrumb"><a href="/dashboard">Home</a> <i class="fas fa-chevron-right"></i> <a href="/exams">Exams</a> <i class="fas fa-chevron-right"></i> <a href="/exams/${exam.id}">${esc(exam.name)}</a> <i class="fas fa-chevron-right"></i> Analysis</div>
+      <h1>Class Analysis — ${esc(className)} / ${esc(stream)}</h1>
+      <p>${esc(exam.name)} · ${esc(exam.term)} ${esc(exam.year)}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="/exams/${exam.id}/entry${qs({ class: className, stream })}" class="btn btn-outline"><i class="fas fa-pen"></i> Enter Marks</a>
+      <button onclick="window.print()" class="btn btn-primary no-print"><i class="fas fa-print"></i> Print</button>
+    </div>
+  </div>
+
+  ${streamTabsHtml(`/exams/${exam.id}/analysis`, streams, className, stream)}
+
+  <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-users"></i></div><div class="stat-info"><div class="stat-value">${ranked.length}<span style="font-size:14px;color:var(--gray-400)">/${rows.length}</span></div><div class="stat-label">Ranked Students</div></div></div>
+    <div class="stat-card"><div class="stat-icon teal"><i class="fas fa-chart-line"></i></div><div class="stat-info"><div class="stat-value">${fmt(classMean)}%</div><div class="stat-label">Class Mean</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-arrow-up"></i></div><div class="stat-info"><div class="stat-value">${fmt(highest)}%</div><div class="stat-label">Highest Mean</div></div></div>
+    <div class="stat-card"><div class="stat-icon red"><i class="fas fa-arrow-down"></i></div><div class="stat-info"><div class="stat-value">${fmt(lowest)}%</div><div class="stat-label">Lowest Mean</div></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3><i class="fas fa-layer-group" style="color:var(--teal);margin-right:8px"></i>Grade Distribution (student means)</h3></div>
+    <div class="card-body">
+      ${ranked.length===0?`<p class="text-muted" style="font-size:13px">No marks entered yet.</p>`:`
+      <div class="dist-bar" style="margin-bottom:12px">
+        ${GRADE_SCALE.map(g => dist[g.grade] ? `<span style="width:${(dist[g.grade]/totalRanked*100).toFixed(2)}%;background:${gradeColors(g.grade)}" title="${g.grade}: ${dist[g.grade]}"></span>` : '').join('')}
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px">
+        ${GRADE_SCALE.map(g => dist[g.grade] ? `<span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:3px;background:${gradeColors(g.grade)};display:inline-block"></span><strong>${g.grade}</strong> ${dist[g.grade]}</span>` : '').join('')}
+      </div>`}
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3><i class="fas fa-book" style="color:var(--primary);margin-right:8px"></i>Subject Analysis</h3></div>
+    <div class="table-wrapper">
+      <table class="analysis-table">
+        <thead><tr><th>Subject</th><th class="num">Entered</th><th class="num">Mean</th><th class="num">Highest</th><th class="num">Lowest</th><th>Grade spread</th></tr></thead>
+        <tbody>
+          ${stats.length===0?`<tr><td colspan="6"><div class="empty-state" style="padding:24px"><p>No subject marks recorded yet.</p></div></td></tr>`:
+          stats.map(st => {
+            const n = st.entered || 1
+            return `<tr>
+              <td style="font-weight:600;color:var(--gray-700)">${esc(st.subject)}</td>
+              <td class="num">${st.entered}</td>
+              <td class="num"><strong>${fmt(st.mean)}</strong></td>
+              <td class="num">${fmt(st.highest)}</td>
+              <td class="num">${fmt(st.lowest)}</td>
+              <td style="min-width:160px">
+                <div class="dist-bar">
+                  ${GRADE_SCALE.map(g => st.gradeCounts[g.grade] ? `<span style="width:${(st.gradeCounts[g.grade]/n*100).toFixed(2)}%;background:${gradeColors(g.grade)}" title="${g.grade}: ${st.gradeCounts[g.grade]}"></span>` : '').join('')}
+                </div>
+              </td>
+            </tr>`
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i class="fas fa-list-ol" style="color:var(--primary);margin-right:8px"></i>Merit List</h3><span class="badge badge-secondary">${rows.length} students</span></div>
+    <div class="table-wrapper">
+      <table class="analysis-table">
+        <thead>
+          <tr>
+            <th class="num">#</th><th>Adm. No.</th><th>Student</th>
+            ${subjects.map(sub => `<th class="num">${esc(sub)}</th>`).join('')}
+            <th class="num">Total</th><th class="num">Avg %</th><th class="num">Grade</th><th class="num no-print">Report</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.length===0?`<tr><td colspan="${5+subjects.length}"><div class="empty-state" style="padding:24px"><p>No students in this stream.</p></div></td></tr>`:
+          rows.map(r => `<tr>
+            <td class="num">${r.rank ? `<span class="rank-badge ${r.rank===1?'gold':r.rank===2?'silver':r.rank===3?'bronze':''}">${r.rank}</span>` : '—'}</td>
+            <td><code style="font-size:10.5px;background:var(--gray-100);padding:2px 5px;border-radius:4px">${esc(r.student.admissionNo)}</code></td>
+            <td style="font-weight:500;white-space:nowrap">${esc(r.student.firstName)} ${esc(r.student.lastName)}</td>
+            ${subjects.map(sub => {
+              const v = r.perSubject[sub]
+              if (v === null || v === undefined) return `<td class="num" style="color:var(--gray-300)">—</td>`
+              const g = pctToGrade(v).grade
+              return `<td class="num" style="color:${gradeColors(g)};font-weight:600">${v}</td>`
+            }).join('')}
+            <td class="num">${r.total}</td>
+            <td class="num"><strong>${r.count ? fmt(r.average) : '—'}</strong></td>
+            <td class="num">${r.count ? `<span class="badge ${gradeBadgeClass(r.grade)}">${r.grade}</span>` : '—'}</td>
+            <td class="num no-print"><a href="/exams/${exam.id}/report/${r.student.id}" class="btn btn-outline btn-sm" title="Report form"><i class="fas fa-file-alt"></i></a></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`
+  return c.html(layout('Class Analysis', body, user, 'exams'))
+})
+
+// ── Printable report form (per student) ──
+app.get('/exams/:id/report/:studentId', (c) => {
+  const { user } = getSession(c)
+  if (!user) return c.redirect('/login')
+  const exam = getExam(c.req.param('id'))
+  const student = students.find(s => s.id === c.req.param('studentId'))
+  if (!exam || !student) return c.redirect('/exams')
+
+  const rows = buildMeritList(exam.id, student.class, student.stream)
+  const me = rows.find(r => r.student.id === student.id)
+  const allMarks = examResults.filter(r => r.examId === exam.id && r.studentId === student.id)
+  const avg = studentExamAverage(exam.id, student.id)
+  const gradeInfo = avg === null ? null : pctToGrade(avg)
+  const subjects = subjectsForStream(student.class, student.stream)
+
+  const body = `
+  <div class="page-header no-print">
+    <div class="page-header-left">
+      <div class="breadcrumb"><a href="/dashboard">Home</a> <i class="fas fa-chevron-right"></i> <a href="/exams">Exams</a> <i class="fas fa-chevron-right"></i> <a href="/exams/${exam.id}">${esc(exam.name)}</a> <i class="fas fa-chevron-right"></i> Report Form</div>
+      <h1>Report Form</h1>
+      <p>${esc(student.firstName)} ${esc(student.lastName)} · ${esc(exam.name)}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="/exams/${exam.id}/analysis${qs({ class: student.class, stream: student.stream })}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back to Analysis</a>
+      <button onclick="window.print()" class="btn btn-primary"><i class="fas fa-print"></i> Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div class="report-form">
+    <h1>Kianyaga High School</h1>
+    <h2>${esc(exam.name)} · ${esc(exam.term)} ${esc(exam.year)} — Student Report Form</h2>
+
+    <div class="report-head">
+      <div><div class="lbl">Student</div><div class="val">${esc(student.firstName)} ${esc(student.lastName)}</div></div>
+      <div><div class="lbl">Admission No.</div><div class="val">${esc(student.admissionNo)}</div></div>
+      <div><div class="lbl">Class / Stream</div><div class="val">${esc(student.class)} / ${esc(student.stream)}</div></div>
+      <div><div class="lbl">Guardian</div><div class="val">${esc(student.guardianName)}</div></div>
+    </div>
+
+    <table class="report-table" style="width:100%">
+      <thead><tr><th>Subject</th><th class="num" style="text-align:center">Score</th><th class="num" style="text-align:center">Out of</th><th class="num" style="text-align:center">%</th><th class="num" style="text-align:center">Grade</th><th>Remark</th></tr></thead>
+      <tbody>
+        ${allMarks.length===0?`<tr><td colspan="6" style="text-align:center;color:var(--gray-400);padding:18px">No marks recorded for this exam.</td></tr>`:
+        allMarks.map(r => {
+          const pctv = r.maxScore ? (r.score / r.maxScore) * 100 : 0
+          const gi = pctToGrade(pctv)
+          return `<tr>
+            <td style="font-weight:500">${esc(r.subject)}</td>
+            <td style="text-align:center">${r.score}</td>
+            <td style="text-align:center">${r.maxScore}</td>
+            <td style="text-align:center">${fmt(pctv)}</td>
+            <td style="text-align:center"><span class="badge ${gradeBadgeClass(gi.grade)}">${gi.grade}</span></td>
+            <td style="color:var(--gray-500)">${gi.remark}</td>
+          </tr>`
+        }).join('')}
+      </tbody>
+    </table>
+
+    <div class="report-summary">
+      <div class="box"><div class="n">${avg === null ? '—' : fmt(avg) + '%'}</div><div class="l">Mean Score</div></div>
+      <div class="box"><div class="n">${gradeInfo ? gradeInfo.grade : '—'}</div><div class="l">Overall Grade</div></div>
+      <div class="box"><div class="n">${me && me.rank ? me.rank : '—'}</div><div class="l">Stream Position</div></div>
+      <div class="box"><div class="n">${rows.filter(r => r.count > 0).length || '—'}</div><div class="l">Ranked In Stream</div></div>
+    </div>
+
+    <div style="font-size:12.5px;color:var(--gray-600);border-top:1px solid var(--gray-200);padding-top:12px">
+      <p><strong>Class teacher's remark:</strong> ${gradeInfo ? gradeInfo.remark : '—'}</p>
+      <p style="margin-top:6px"><strong>Principal's signature:</strong> ____________________________ &nbsp;&nbsp; <strong>Date:</strong> ${esc(new Date().toISOString().slice(0,10))}</p>
+    </div>
+
+    <div style="margin-top:14px;font-size:11px;color:var(--gray-400);text-align:center">
+      Subjects registered: ${subjects.length ? subjects.map(sub => esc(sub)).join(', ') : '—'}
+    </div>
+  </div>`
+  return c.html(layout('Report Form', body, user, 'exams'))
 })
 
 export default app
