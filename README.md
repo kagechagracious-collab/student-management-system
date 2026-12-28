@@ -39,6 +39,7 @@
 | Exams & Analysis | `/exams` | All users |
 | Exam overview | `/exams/:id` | All users |
 | Marks entry | `/exams/:id/entry?class=&stream=&subject=` | All users |
+| Grade breakdown (per subject, per stream) | `/exams/:id/grade-breakdown?class=&subject=` | All users |
 | Class analysis / merit list | `/exams/:id/analysis?class=&stream=` | All users |
 | Report form (printable) | `/exams/:id/report/:studentId` | All users |
 | Create exam (POST) | `/exams/add` | Admin only |
@@ -70,6 +71,9 @@ Zeraki Analytics is the reference product; this app is being built out to reach 
 - Merit list ranked by mean % (gold/silver/bronze rank badges), per-subject score grid coloured by grade
 - Class analysis: class mean, highest/lowest mean, grade-distribution bar, subject analysis table (mean/highest/lowest/grade spread)
 - Subject analysis sorted by mean
+- **Grade breakdown view** (subject + class selectors, grade columns A → E plus X/Y, entries, mean marks/points with deviations from the school-wide mean, grade, subject teacher, TSC no.) with a highlighted class summary row
+- Grade-point scale (A=12 … E=1) and D- grade added to the grading scale
+- Module tab bar across exam pages: Exam Overview · Marks Entry · Grade Breakdown · Class Analysis · Report Forms
 - Printable report form per student (`window.print()` + print stylesheet, stream position, mean, overall grade, remark, signature line)
 
 ### ⏳ Upcoming phases

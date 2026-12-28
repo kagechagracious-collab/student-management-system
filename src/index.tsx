@@ -13,6 +13,7 @@ interface User {
   name: string
   email: string
   subject?: string
+  tscNo?: string
   createdAt: string
   status: 'active' | 'inactive'
 }
@@ -79,12 +80,12 @@ const users: User[] = [
   {
     id: 'u2', username: 'teacher1', password: 'teacher123', role: 'teacher',
     name: 'Ms. Grace Wanjiku', email: 'g.wanjiku@kianyagahs.ac.ke',
-    subject: 'Mathematics', createdAt: '2024-01-15', status: 'active'
+    subject: 'Mathematics', tscNo: '123456', createdAt: '2024-01-15', status: 'active'
   },
   {
     id: 'u3', username: 'teacher2', password: 'pass456', role: 'teacher',
     name: 'Mr. Peter Omondi', email: 'p.omondi@kianyagahs.ac.ke',
-    subject: 'English', createdAt: '2024-02-10', status: 'active'
+    subject: 'English', tscNo: '654321', createdAt: '2024-02-10', status: 'active'
   }
 ]
 
@@ -268,8 +269,18 @@ const GRADE_SCALE: { grade: string; min: number; remark: string }[] = [
   { grade: 'C-', min: 45, remark: 'Below Average' },
   { grade: 'D+', min: 40, remark: 'Weak' },
   { grade: 'D',  min: 35, remark: 'Weak' },
+  { grade: 'D-', min: 30, remark: 'Very Weak' },
   { grade: 'E',  min: 0,  remark: 'Very Weak' }
 ]
+
+// Grade points (Kenya 8-4-4 mean-points scale): A=12 … E=1
+const GRADE_POINTS: Record<string, number> = {
+  'A': 12, 'A-': 11, 'B+': 10, 'B': 9, 'B-': 8, 'C+': 7, 'C': 6,
+  'C-': 5, 'D+': 4, 'D': 3, 'D-': 2, 'E': 1, 'X': 0, 'Y': 0
+}
+
+// All grade columns shown in the Grade Breakdown grid (A → E, then X absent / Y missing)
+const BREAKDOWN_GRADES = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'E', 'X', 'Y']
 
 function pctToGrade(pct: number): { grade: string; remark: string } {
   const row = GRADE_SCALE.find(g => pct >= g.min) || GRADE_SCALE[GRADE_SCALE.length - 1]
@@ -406,6 +417,121 @@ function buildSubjectStats(examId: string, className: string, stream: string): S
 }
 
 function getExam(id: string): Exam | undefined { return exams.find(e => e.id === id) }
+
+// ─── Grade breakdown (per subject, per stream, with a class summary row) ──────
+interface BreakdownRow {
+  label: string
+  isTotal: boolean
+  counts: Record<string, number>
+  entries: number
+  meanMarks: number
+  marksDev: number
+  meanPoints: number
+  pointsDev: number
+  grade: string
+  teachers: string
+  tscNos: string
+}
+
+function gradePointsFor(pct: number): number {
+  return GRADE_POINTS[pctToGrade(pct).grade] ?? 0
+}
+
+function emptyCounts(): Record<string, number> {
+  const c: Record<string, number> = {}
+  for (const g of BREAKDOWN_GRADES) c[g] = 0
+  return c
+}
+
+function blankRow(label: string, isTotal: boolean): BreakdownRow {
+  return {
+    label, isTotal, counts: emptyCounts(), entries: 0,
+    meanMarks: NaN, marksDev: NaN, meanPoints: NaN, pointsDev: NaN,
+    grade: '—', teachers: '', tscNos: ''
+  }
+}
+
+function fillRow(
+  row: BreakdownRow,
+  results: ExamResult[],
+  registeredNoMark: number,
+  classMarks?: number,
+  classPoints?: number
+): BreakdownRow {
+  const pcts = results.map(r => r.maxScore ? (r.score / r.maxScore) * 100 : 0)
+  for (const p of pcts) {
+    const g = pctToGrade(p).grade
+    if (row.counts[g] === undefined) row.counts[g] = 0
+    row.counts[g]++
+  }
+  row.counts['Y'] = (row.counts['Y'] || 0) + registeredNoMark
+  row.entries = results.length
+
+  if (pcts.length) {
+    row.meanMarks = pcts.reduce((a, b) => a + b, 0) / pcts.length
+    row.meanPoints = pcts.reduce((a, p) => a + gradePointsFor(p), 0) / pcts.length
+  }
+  if (pcts.length && classMarks !== undefined) {
+    row.marksDev = row.meanMarks - classMarks
+    row.pointsDev = row.meanPoints - (classPoints ?? 0)
+  }
+  if (Number.isFinite(row.meanPoints)) row.grade = pctToGrade(row.meanMarks).grade
+  return row
+}
+
+function subjectBreakdown(examId: string, className: string, subject: string): BreakdownRow[] {
+  const classStudentsList = students.filter(s => s.class === className)
+  const classIds = new Set(classStudentsList.map(s => s.id))
+  const classResults = examResults.filter(r => r.examId === examId && r.subject === subject && classIds.has(r.studentId))
+
+  const classPcts = classResults.map(r => r.maxScore ? (r.score / r.maxScore) * 100 : 0)
+  const classMeanMarks = classPcts.length ? classPcts.reduce((a, b) => a + b, 0) / classPcts.length : NaN
+  const classMeanPoints = classPcts.length
+    ? classPcts.reduce((a, p) => a + gradePointsFor(p), 0) / classPcts.length : NaN
+
+  const streamsInClass = [...new Set(classStudentsList.map(s => s.stream))].sort()
+
+  const rows: BreakdownRow[] = streamsInClass.map(st => {
+    const stStudents = classStudentsList.filter(s => s.stream === st)
+    const stIds = new Set(stStudents.map(s => s.id))
+    const results = classResults.filter(r => stIds.has(r.studentId))
+    const registered = stStudents.filter(s => s.subjects.includes(subject)).length
+    const noMark = Math.max(0, registered - results.length)
+
+    const row = blankRow(`${className} ${st}`, false)
+    fillRow(row, results, noMark, classMeanMarks, classMeanPoints)
+    row.teachers = teacherNamesFor(results)
+    row.tscNos = teacherTscsFor(results)
+    return row
+  })
+
+  // Class summary row across all streams
+  const classRow = blankRow(className, true)
+  fillRow(classRow, classResults, Math.max(0, classStudentsList.filter(s => s.subjects.includes(subject)).length - classResults.length))
+  classRow.teachers = teacherNamesFor(classResults)
+  classRow.tscNos = teacherTscsFor(classResults)
+
+  return [...rows, classRow]
+}
+
+// Teachers who entered marks for a subject, plus their TSC numbers
+function teacherNamesFor(results: ExamResult[]): string {
+  const names = new Set<string>()
+  for (const r of results) {
+    const u = users.find(u => u.username === r.enteredBy)
+    if (u) names.add(u.name)
+  }
+  return [...names].join(', ')
+}
+
+function teacherTscsFor(results: ExamResult[]): string {
+  const nos = new Set<string>()
+  for (const r of results) {
+    const u = users.find(u => u.username === r.enteredBy)
+    if (u?.tscNo) nos.add(u.tscNo)
+  }
+  return [...nos].join(', ')
+}
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function addLog(userId: string, userName: string, action: string, target: string) {
@@ -825,6 +951,47 @@ function layout(title: string, body: string, user: User | null, activePage = '')
     .report-summary .box{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;padding:10px;text-align:center}
     .report-summary .box .n{font-size:17px;font-weight:700;color:var(--primary)}
     .report-summary .box .l{font-size:10.5px;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+
+    /* ── Grade Breakdown view ───────────────────────── */
+    .module-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:var(--teal);border-radius:10px;padding:6px 8px;margin-bottom:20px}
+    .module-bar .module-tab{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:7px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.88);transition:background .2s,color .2s}
+    .module-bar .module-tab:hover{background:rgba(0,0,0,.18);color:#fff}
+    .module-bar .module-tab.active{background:rgba(0,0,0,.3);color:#fff}
+    .module-bar .module-tab i{font-size:12px;opacity:.9}
+    .module-bar-right{margin-left:auto}
+
+    .breakdown-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .breakdown-toolbar label{font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em}
+    .mint-select{appearance:none;background:var(--teal-light);border:1px solid rgba(15,163,138,.35);border-radius:8px;padding:9px 38px 9px 13px;font-size:13px;font-weight:600;color:var(--teal-dark);
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%230c8571' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;cursor:pointer;min-width:190px}
+    .mint-select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,163,138,.15)}
+
+    .breakdown-card{background:#fff;border:1px solid var(--gray-200);border-radius:10px;padding:18px 18px 8px}
+    .breakdown-card h2{font-size:16px;font-weight:700;color:var(--gray-800);margin-bottom:2px}
+    .breakdown-card .sub{font-size:12px;color:var(--gray-500);margin-bottom:14px}
+    .breakdown-wrap{overflow-x:auto}
+    .breakdown-table{border-collapse:collapse;width:100%;font-size:12px}
+    .breakdown-table th{background:#fff;color:var(--gray-700);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.02em;
+      padding:8px 7px;border:1px solid var(--gray-200);text-align:center;white-space:nowrap;line-height:1.25}
+    .breakdown-table td{padding:8px 7px;border:1px solid var(--gray-200);text-align:center;color:var(--gray-700);white-space:nowrap}
+    .breakdown-table td.bd-label{text-align:left;font-weight:700;color:var(--gray-800);background:#fff;position:sticky;left:0;z-index:1;min-width:120px}
+    .breakdown-table tbody tr:nth-child(even) td{background:#fafcfb}
+    .breakdown-table tbody tr:nth-child(even) td.bd-label{background:#fafcfb}
+    .breakdown-table td.bd-zero{color:var(--gray-300)}
+    .breakdown-table tr.bd-total td{background:#e3f6ef!important;font-weight:700;color:#0b6b57;border-color:#b9e6d8}
+    .breakdown-table tr.bd-total td.bd-label{color:#075e4c;background:#e3f6ef!important}
+    .breakdown-table td.bd-neg{color:#c2410c}
+    .breakdown-table td.bd-pos{color:#15803d}
+    .breakdown-table td.bd-grade{font-weight:700}
+    .breakdown-table td.bd-teacher{text-align:left;white-space:normal;min-width:120px}
+    .breakdown-note{font-size:11px;color:var(--gray-400);margin-top:10px;padding-bottom:8px}
+    .breakdown-foot{display:flex;justify-content:flex-end;margin-top:16px}
+    @media print{
+      .module-bar,.breakdown-toolbar,.breakdown-foot{display:none!important}
+      .breakdown-table th{font-size:9px;padding:4px}
+      .breakdown-table td{font-size:10px;padding:4px}
+      .breakdown-card{border:none;padding:0}
+    }
     @media print{
       .sidebar,.top-bar,.content-footer,.no-print{display:none!important}
       .main-wrapper{margin-left:0!important}
@@ -2268,6 +2435,7 @@ app.get('/exams/:id', (c) => {
   </div>
 
   ${streams.length===0?`<div class="card"><div class="empty-state"><i class="fas fa-users"></i><p>No students exist yet — add students to start analysing exams.</p></div></div>`:`
+  ${examModuleBar(exam.id, 'overview', className, stream)}
   ${streamTabsHtml(`/exams/${exam.id}`, streams, className, stream)}
 
   <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
@@ -2345,6 +2513,7 @@ app.get('/exams/:id/entry', (c) => {
 
   ${msg==='marks-saved'?`<div class="alert" style="background:rgba(34,197,94,.08);color:#15803d;border:1px solid rgba(34,197,94,.2)"><i class="fas fa-check-circle"></i>Marks saved successfully!</div>`:''}
 
+  ${examModuleBar(exam.id, 'entry', className, stream)}
   ${streamTabsHtml(`/exams/${exam.id}/entry`, streams, className, stream)}
 
   ${subjects.length===0?`<div class="card"><div class="empty-state"><i class="fas fa-book"></i><p>No subjects assigned to students in this stream yet.</p></div></div>`:`
@@ -2446,6 +2615,145 @@ app.post('/exams/:id/entry', async (c) => {
   return c.redirect(`/exams/${exam.id}/entry${qs({ class: className, stream, subject, msg: 'marks-saved' })}`)
 })
 
+// ── Grade breakdown (per subject: grade columns, means, deviations, summary row) ──
+function examModuleBar(examId: string, active: string, className: string, stream: string): string {
+  const items: { key: string; label: string; icon: string; href: string }[] = [
+    { key: 'overview', label: 'Exam Overview', icon: 'fa-chart-pie', href: `/exams/${examId}` },
+    { key: 'entry', label: 'Marks Entry', icon: 'fa-pen', href: `/exams/${examId}/entry${qs({ class: className, stream })}` },
+    { key: 'breakdown', label: 'Grade Breakdown', icon: 'fa-table', href: `/exams/${examId}/grade-breakdown${qs({ class: className })}` },
+    { key: 'analysis', label: 'Class Analysis', icon: 'fa-chart-bar', href: `/exams/${examId}/analysis${qs({ class: className, stream })}` },
+    { key: 'list', label: 'Report Forms', icon: 'fa-file-alt', href: `/exams/${examId}/analysis${qs({ class: className, stream })}#merit-list` },
+  ]
+  return `<div class="module-bar">
+    ${items.map(it => `<a class="module-tab ${it.key === active ? 'active' : ''}" href="${it.href}"><i class="fas ${it.icon}"></i>${it.label}</a>`).join('')}
+    <span class="module-bar-right"></span>
+    <a class="module-tab" href="/exams"><i class="fas fa-arrow-left"></i>All Exams</a>
+  </div>`
+}
+
+function devClass(v: number): string {
+  if (!Number.isFinite(v)) return 'bd-zero'
+  if (v < -0.005) return 'bd-neg'
+  if (v > 0.005) return 'bd-pos'
+  return ''
+}
+
+function devText(v: number): string {
+  if (!Number.isFinite(v)) return '—'
+  const s = Math.abs(v).toFixed(2)
+  if (v < -0.005) return `▼ ${s}`
+  if (v > 0.005) return `▲ ${s}`
+  return '0'
+}
+
+app.get('/exams/:id/grade-breakdown', (c) => {
+  const { user } = getSession(c)
+  if (!user) return c.redirect('/login')
+  const exam = getExam(c.req.param('id'))
+  if (!exam) return c.redirect('/exams')
+
+  const classes = [...new Set(students.map(s => s.class))].sort()
+  const className = c.req.query('class') || classes[0] || ''
+  if (!className) {
+    return c.html(layout('Grade Breakdown', `<div class="card"><div class="empty-state"><i class="fas fa-users"></i><p>No students exist yet.</p></div></div>`, user, 'exams'))
+  }
+
+  // Subjects that have marks in this exam for this class (fall back to all class subjects)
+  const classStudentsList = students.filter(s => s.class === className)
+  const classIds = new Set(classStudentsList.map(s => s.id))
+  const markedSubjects = [...new Set(
+    examResults.filter(r => r.examId === exam.id && classIds.has(r.studentId)).map(r => r.subject)
+  )].sort()
+  const registeredSubjects = [...new Set(classStudentsList.flatMap(s => s.subjects))].sort()
+  const subjectOptions = markedSubjects.length ? markedSubjects : registeredSubjects
+  const subject = c.req.query('subject') || subjectOptions[0] || ''
+
+  const rows = subjectBreakdown(exam.id, className, subject)
+
+  // School-wide mean for this subject (used as the reference for deviations)
+  const schoolResults = examResults.filter(r => r.examId === exam.id && r.subject === subject)
+  const schoolPcts = schoolResults.map(r => r.maxScore ? (r.score / r.maxScore) * 100 : 0)
+  const schoolMeanMarks = schoolPcts.length ? schoolPcts.reduce((a, b) => a + b, 0) / schoolPcts.length : NaN
+  const schoolMeanPoints = schoolPcts.length
+    ? schoolPcts.reduce((a, p) => a + gradePointsFor(p), 0) / schoolPcts.length : NaN
+
+  const body = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="breadcrumb"><a href="/dashboard">Home</a> <i class="fas fa-chevron-right"></i> <a href="/exams">Exams</a> <i class="fas fa-chevron-right"></i> <a href="/exams/${exam.id}">${esc(exam.name)}</a> <i class="fas fa-chevron-right"></i> Grade Breakdown</div>
+      <h1>${esc(exam.name)}</h1>
+      <p>${esc(exam.term)} ${esc(exam.year)} · grade distribution by stream for each subject</p>
+    </div>
+    <button onclick="window.print()" class="btn btn-outline no-print"><i class="fas fa-print"></i> Print</button>
+  </div>
+
+  ${examModuleBar(exam.id, 'breakdown', className, '')}
+
+  <div class="breakdown-toolbar">
+    <label for="gbClass">Class</label>
+    <select id="gbClass" class="mint-select" onchange="location.href='/exams/${exam.id}/grade-breakdown?class='+encodeURIComponent(this.value)">
+      ${classes.map(cl => `<option value="${esc(cl)}" ${cl===className?'selected':''}>${esc(cl)}</option>`).join('')}
+    </select>
+    <label for="gbSubject">Subject</label>
+    <select id="gbSubject" class="mint-select" onchange="location.href='/exams/${exam.id}/grade-breakdown?class='+encodeURIComponent('${esc(className)}')+'&subject='+encodeURIComponent(this.value)">
+      ${subjectOptions.map(sub => `<option value="${esc(sub)}" ${sub===subject?'selected':''}>${esc(sub)}</option>`).join('')}
+    </select>
+    <span class="text-muted" style="font-size:12px">
+      ${Number.isFinite(schoolMeanMarks) ? `School mean: <strong>${fmt(schoolMeanMarks)}</strong> marks · <strong>${fmt(schoolMeanPoints, 2)}</strong> points` : 'No marks yet'}
+    </span>
+  </div>
+
+  <div class="breakdown-card">
+    <h2>Grade breakdown</h2>
+    <div class="sub">${esc(subject)} · ${esc(className)} · ${esc(exam.name)} ${esc(exam.term)} ${esc(exam.year)}</div>
+    <div class="breakdown-wrap">
+      <table class="breakdown-table">
+        <thead>
+          <tr>
+            <th style="text-align:left">Class / Stream</th>
+            ${BREAKDOWN_GRADES.map(g => `<th>${g}</th>`).join('')}
+            <th>Entries</th>
+            <th>Mean<br>Marks</th>
+            <th>Mean Marks<br>Deviation</th>
+            <th>Mean<br>Points</th>
+            <th>Mean Points<br>Deviation</th>
+            <th>Grade</th>
+            <th>Subject Teacher</th>
+            <th>TSC No</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.length === 0 ? `<tr><td colspan="${5 + BREAKDOWN_GRADES.length}" style="padding:22px;color:var(--gray-400)">No data for this subject and class.</td></tr>` : ''}
+          ${rows.map(r => {
+            const marksDev = Number.isFinite(r.meanMarks) ? r.meanMarks - schoolMeanMarks : NaN
+            const pointsDev = Number.isFinite(r.meanPoints) ? r.meanPoints - schoolMeanPoints : NaN
+            return `<tr class="${r.isTotal ? 'bd-total' : ''}">
+              <td class="bd-label">${esc(r.label)}</td>
+              ${BREAKDOWN_GRADES.map(g => r.counts[g] ? `<td>${r.counts[g]}</td>` : `<td class="bd-zero">0</td>`).join('')}
+              <td>${r.entries}</td>
+              <td>${Number.isFinite(r.meanMarks) ? fmt(r.meanMarks) : '—'}</td>
+              <td class="${devClass(marksDev)}">${devText(marksDev)}</td>
+              <td>${Number.isFinite(r.meanPoints) ? fmt(r.meanPoints, 2) : '—'}</td>
+              <td class="${devClass(pointsDev)}">${devText(pointsDev)}</td>
+              <td class="bd-grade">${r.grade}</td>
+              <td class="bd-teacher">${esc(r.teachers) || '—'}</td>
+              <td>${esc(r.tscNos) || '—'}</td>
+            </tr>`
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="breakdown-note">
+      X = absent · Y = registered but no mark recorded · Deviations are measured against the school-wide mean for ${esc(subject)} (${fmt(schoolMeanMarks)} marks / ${fmt(schoolMeanPoints, 2)} points).
+    </div>
+  </div>
+
+  <div class="breakdown-foot no-print">
+    <button onclick="window.print()" class="btn btn-primary"><i class="fas fa-file-print"></i> View Print Format</button>
+  </div>`
+  return c.html(layout('Grade Breakdown', body, user, 'exams'))
+})
+
 // ── Class analysis (merit list + subject stats + grade distribution) ──
 app.get('/exams/:id/analysis', (c) => {
   const { user } = getSession(c)
@@ -2482,6 +2790,7 @@ app.get('/exams/:id/analysis', (c) => {
     </div>
   </div>
 
+  ${examModuleBar(exam.id, 'analysis', className, stream)}
   ${streamTabsHtml(`/exams/${exam.id}/analysis`, streams, className, stream)}
 
   <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
@@ -2531,7 +2840,7 @@ app.get('/exams/:id/analysis', (c) => {
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="merit-list">
     <div class="card-header"><h3><i class="fas fa-list-ol" style="color:var(--primary);margin-right:8px"></i>Merit List</h3><span class="badge badge-secondary">${rows.length} students</span></div>
     <div class="table-wrapper">
       <table class="analysis-table">
